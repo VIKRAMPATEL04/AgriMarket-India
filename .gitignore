@@ -1,0 +1,8 @@
+.env*
+*.log
+stock-*.json
+trades-*.csv
+*.zip
+.DS_Store
+Thumbs.db
+node_modules/

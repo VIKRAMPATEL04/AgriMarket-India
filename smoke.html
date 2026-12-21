@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>AgriMarket India · browser checks</title>
+<h1>AgriMarket India · browser checks</h1>
+<p id="report">Running…</p>
+<iframe title="App under test" width="360" height="780" src="index.html"></iframe>
+<script>
+const frame=document.querySelector('iframe');
+const report=document.querySelector('#report');
+frame.onload=()=>{
+  let count=0;
+  function check(cond,label){
+    if(!cond) throw Error(label);
+    count++;
+  }
+  try{
+    const doc=frame.contentDocument;
+    const get=s=>doc.querySelector(s);
+    for(const width of [360,1200]){
+      frame.width=width;
+      for(const lang of ['0','1','2']){
+        const select=get('#language');
+        select.value=lang;
+        select.dispatchEvent(new Event('change'));
+        for(let i=0;i<4;i++){
+          get('nav').children[i].click();
+          check(get('h1')?.textContent,'Heading '+i);
+          check(doc.documentElement.scrollWidth<=doc.documentElement.clientWidth+1,'Width '+width+' tab '+i);
+        }
+        get('nav').children[0].click();
+        const days=get('[name=days]');
+        days.value='15';
+        days.dispatchEvent(new Event('input',{bubbles:true}));
+        check(get('strong').textContent.includes('10,000.00'),'Delayed payment');
+        get('#reset').click();
+        check(get('strong').textContent.includes('11,666.67'),'Reset');
+        get('nav').children[1].click();
+        check(get('strong').textContent.includes('3,050.00'),'Mill margin');
+      }
+    }
+    report.textContent=count+' checks passed';
+  }catch(e){
+    report.textContent='Stopped after '+count+' checks. '+e.message+' — open via localhost as described in TESTING.md.';
+  }
+};
+</script>
+</html>
